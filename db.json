@@ -1,0 +1,24 @@
+{
+  "blogs": [
+    {
+      "id": "1",
+      "title": "Getting Started with REST APIs and Axios in React",
+      "author": "Aarav Sharma",
+      "category": "Web Development",
+      "createdAt": "2026-12-01",
+      "imageUrl": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80",
+      "videoUrl": "",
+      "content": "Modern single-page applications rely heavily on asynchronous communication with backend servers. Using Axios in React simplifies HTTP requests with automatic JSON parsing, clean error handling, and interceptors.\n\nIn a standard CRUD workflow, GET retrieves resources, POST creates new records, PUT or PATCH updates existing entries, and DELETE removes them permanently from the database. Pairing React state management with Axios ensures your user interface stays synchronized with server data while displaying helpful loading indicators and error alerts whenever network interruptions occur."
+    },
+    {
+      "id": "2",
+      "title": "Designing Clean User Interfaces for Content Platforms",
+      "author": "Priya Nair",
+      "category": "UI/UX Design",
+      "createdAt": "2026-12-02",
+      "imageUrl": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1000&q=80",
+      "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "content": "Readable typography, generous whitespace, and clear visual hierarchy form the backbone of any editorial platform. Readers scan headlines and cover images first before committing to long-form paragraphs.\n\nBy enforcing sensible content boundaries—such as a 1000-word ceiling—writers stay focused on clarity while readers enjoy concise, impactful articles enriched with supporting images and embedded videos."
+    }
+  ]
+}

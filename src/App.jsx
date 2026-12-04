@@ -20,7 +20,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-const API_URL = 'http://localhost:5000/blogs';
+const API_URL = 'https://react-assigment-9.onrender.com';
 const MAX_WORDS = 1000;
 
 const CATEGORIES = [

@@ -127,7 +127,6 @@ export default function App() {
   const [content, setContent] = useState('');
   const [formError, setFormError] = useState('');
 
-  // READ: Fetch from Render REST API via Axios (with automatic fallback if Render is sleeping)
   const fetchBlogs = async () => {
     setLoading(true);
     setError('');
@@ -200,7 +199,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // CREATE or UPDATE Blog
   const handleSaveBlog = async (e) => {
     e.preventDefault();
     setFormError('');
@@ -258,7 +256,6 @@ export default function App() {
     }
   };
 
-  // DELETE Blog
   const handleDeleteBlog = async (id) => {
     try {
       await axios.delete(`${API_URL}/${id}`, { timeout: 8000 });
@@ -342,4 +339,362 @@ export default function App() {
               </div>
 
               <div className="stats-pill">
-                Showing <strong>{filteredBlogs.length}
+                Showing <strong>{filteredBlogs.length}</strong> of{' '}
+                <strong>{blogs.length}</strong> {blogs.length === 1 ? 'post' : 'posts'}
+              </div>
+            </div>
+
+            {loading && (
+              <div className="status-box">
+                <Loader2 size={36} className="spinner" />
+                <h3 className="status-title">Fetching Blog Posts...</h3>
+                <p className="status-desc">Connecting to REST API via Axios.</p>
+              </div>
+            )}
+
+            {!loading && error && (
+              <div className="status-box error">
+                <AlertCircle size={36} style={{ margin: '0 auto' }} />
+                <h3 className="status-title">API Connection Error</h3>
+                <p className="status-desc">{error}</p>
+                <button className="btn-primary" onClick={fetchBlogs}>
+                  <RefreshCw size={15} />
+                  <span>Retry Connection</span>
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && filteredBlogs.length === 0 && (
+              <div className="status-box">
+                <FileText size={38} color="#94a3b8" style={{ margin: '0 auto' }} />
+                <h3 className="status-title">
+                  {blogs.length === 0
+                    ? 'No Blogs Available Yet'
+                    : `No Blogs Found for "${searchKeyword}"`}
+                </h3>
+                <p className="status-desc">
+                  {blogs.length === 0
+                    ? 'Your blog collection is currently empty. Create your first post to get started!'
+                    : 'Try searching with a different keyword or clear your search filter.'}
+                </p>
+                {blogs.length === 0 ? (
+                  <button className="btn-primary" onClick={handleOpenAdd}>
+                    <Plus size={16} />
+                    <span>Create First Blog</span>
+                  </button>
+                ) : (
+                  <button className="btn-secondary" onClick={() => setSearchKeyword('')}>
+                    Clear Search
+                  </button>
+                )}
+              </div>
+            )}
+
+            {!loading && !error && filteredBlogs.length > 0 && (
+              <div className="blog-grid">
+                {filteredBlogs.map((blog) => (
+                  <article key={blog.id} className="blog-card">
+                    <div
+                      className="card-media"
+                      onClick={() => handleViewBlog(blog)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {blog.imageUrl ? (
+                        <img
+                          src={blog.imageUrl}
+                          alt={blog.title}
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="card-placeholder">
+                          <BookOpen size={36} />
+                        </div>
+                      )}
+
+                      <div className="media-badges">
+                        {blog.imageUrl && (
+                          <span className="media-tag">
+                            <ImageIcon size={11} /> Image
+                          </span>
+                        )}
+                        {blog.videoUrl && (
+                          <span className="media-tag">
+                            <Video size={11} /> Video
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="card-body">
+                      <div className="card-meta">
+                        <span className="category-pill">{blog.category || 'General'}</span>
+                        <span>{countWords(blog.content)} words</span>
+                      </div>
+
+                      <h2 className="card-title" onClick={() => handleViewBlog(blog)}>
+                        {blog.title}
+                      </h2>
+
+                      <p className="card-excerpt">{blog.content}</p>
+
+                      <div className="card-footer">
+                        <div className="author-info">
+                          By <strong>{blog.author}</strong> • {blog.createdAt}
+                        </div>
+
+                        {deleteConfirmId === blog.id ? (
+                          <div className="card-actions">
+                            <button
+                              className="confirm-del-btn"
+                              onClick={() => handleDeleteBlog(blog.id)}
+                            >
+                              Delete
+                            </button>
+                            <button
+                              className="cancel-del-btn"
+                              onClick={() => setDeleteConfirmId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="card-actions">
+                            <button
+                              className="icon-btn view"
+                              onClick={() => handleViewBlog(blog)}
+                              title="View Blog"
+                            >
+                              <Eye size={15} />
+                            </button>
+                            <button
+                              className="icon-btn edit"
+                              onClick={() => handleOpenEdit(blog)}
+                              title="Edit Blog"
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              className="icon-btn delete"
+                              onClick={() => setDeleteConfirmId(blog.id)}
+                              title="Delete Blog"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeView === 'form' && (
+          <div className="form-card">
+            <div className="form-header">
+              <div>
+                <h2 style={{ fontSize: '20px', fontWeight: 700 }}>
+                  {editingBlog ? 'Edit Blog Post' : 'Create New Blog Post'}
+                </h2>
+                <p style={{ fontSize: '13px', color: '#64748b' }}>
+                  Supports text, cover images, and embedded videos (Max {MAX_WORDS} words)
+                </p>
+              </div>
+              <button className="btn-secondary" onClick={() => setActiveView('list')}>
+                Cancel
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBlog} className="form-grid">
+              <div>
+                <label className="field-label">Blog Title *</label>
+                <input
+                  type="text"
+                  className="text-input"
+                  placeholder="Enter a compelling headline..."
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="form-row-2">
+                <div>
+                  <label className="field-label">Author Name *</label>
+                  <input
+                    type="text"
+                    className="text-input"
+                    placeholder="e.g., Abhick Banerjee"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="field-label">Category</label>
+                  <select
+                    className="select-input"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-row-2">
+                <div>
+                  <label className="field-label">
+                    <span>Cover Image URL (Optional)</span>
+                    <ImageIcon size={14} color="#64748b" />
+                  </label>
+                  <input
+                    type="url"
+                    className="text-input"
+                    placeholder="https://example.com/photo.jpg"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="field-label">
+                    <span>Video URL - YouTube / Vimeo / MP4 (Optional)</span>
+                    <Video size={14} color="#64748b" />
+                  </label>
+                  <input
+                    type="url"
+                    className="text-input"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="field-label">
+                  <span>Blog Content *</span>
+                  <span
+                    className={`word-counter ${
+                      isOverWordLimit
+                        ? 'exceeded'
+                        : currentWordCount >= 900
+                        ? 'warning'
+                        : ''
+                    }`}
+                  >
+                    {currentWordCount} / {MAX_WORDS} words
+                  </span>
+                </div>
+                <textarea
+                  className="textarea-input"
+                  placeholder="Write your article here (maximum 1000 words)..."
+                  value={content}
+                  onChange={handleContentChange}
+                />
+              </div>
+
+              {formError && <div className="alert-error">{formError}</div>}
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setActiveView('list')}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={submitting}>
+                  {submitting
+                    ? 'Saving...'
+                    : editingBlog
+                    ? 'Update Blog'
+                    : 'Publish Blog'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {activeView === 'view' && selectedBlog && (
+          <article className="article-card">
+            <div className="article-top-bar">
+              <button className="btn-secondary" onClick={() => setActiveView('list')}>
+                <ArrowLeft size={15} />
+                <span>Back to All Blogs</span>
+              </button>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className="btn-secondary"
+                  onClick={() => handleOpenEdit(selectedBlog)}
+                >
+                  <Pencil size={14} />
+                  <span>Edit</span>
+                </button>
+                <button
+                  className="btn-secondary"
+                  style={{ color: '#e11d48', borderColor: '#fecdd3' }}
+                  onClick={() => handleDeleteBlog(selectedBlog.id)}
+                >
+                  <Trash2 size={14} />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </div>
+
+            <span className="category-pill">{selectedBlog.category || 'General'}</span>
+            <h1 className="article-title">{selectedBlog.title}</h1>
+
+            <div className="article-meta">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <User size={14} /> {selectedBlog.author}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <Calendar size={14} /> {selectedBlog.createdAt}
+              </span>
+              <span>{countWords(selectedBlog.content)} words</span>
+            </div>
+
+            {selectedBlog.imageUrl && (
+              <img
+                src={selectedBlog.imageUrl}
+                alt={selectedBlog.title}
+                className="article-hero-img"
+              />
+            )}
+
+            <div className="article-body">{selectedBlog.content}</div>
+
+            {selectedBlog.videoUrl && (() => {
+              const video = getEmbedVideo(selectedBlog.videoUrl);
+              if (!video) return null;
+              return (
+                <div className="video-container">
+                  {video.type === 'iframe' ? (
+                    <iframe
+                      src={video.src}
+                      title={selectedBlog.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video src={video.src} controls />
+                  )}
+                </div>
+              );
+            })()}
+          </article>
+        )}
+      </main>
+    </div>
+  );
+}
